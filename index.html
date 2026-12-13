@@ -513,11 +513,9 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
             <textarea id="f-items" name="items" placeholder="For example: 2 pairs of crutches and a folding walker"></textarea>
           </div>
           <div class="form-actions">
-            <a class="btn btn-solid" id="send" href="mailto:remobilizehtx@gmail.com">Email this request</a>
-            <button class="btn btn-ghost" type="button" id="copy">Copy request</button>
+            <button class="btn btn-solid" type="submit" id="send">Send request</button>
           </div>
           <p class="status" id="status" role="status" aria-live="polite"></p>
-          <div class="preview" id="preview"></div>
         </form>
         </div>
         <div class="give-divider" aria-hidden="true"></div>
@@ -564,41 +562,33 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
 (function(){
   var form = document.getElementById('req');
   var send = document.getElementById('send');
-  var copyBtn = document.getElementById('copy');
   var status = document.getElementById('status');
-  var preview = document.getElementById('preview');
+  var GF = 'https://docs.google.com/forms/d/e/1FAIpQLSd9dGu0qlxhA72lMwrEYjR9MhQZxAWCUyo_M9RG-GN06SpAIA/formResponse';
   function val(id){ return (document.getElementById(id).value || '').trim(); }
-  function body(){
-    return 'Name: ' + (val('f-name') || '[not given]') +
-      '\nReaching out as: ' + val('f-type') +
-      '\nPhone or email: ' + (val('f-contact') || '[not given]') +
-      '\nNeighborhood or ZIP: ' + (val('f-area') || '[not given]') +
-      '\n\nDetails:\n' + (val('f-items') || '[not given]');
-  }
-  function update(){
-    var subject = 'ReMobilize request from ' + (val('f-name') || 'a neighbor');
-    send.href = 'mailto:remobilizehtx@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body());
-  }
-  form.addEventListener('input', update);
-  form.addEventListener('submit', function(e){ e.preventDefault(); });
-  send.addEventListener('click', function(){
-    status.textContent = 'Your email app should open with the request filled in. If it doesn’t, use Copy request and paste it into an email to remobilizehtx@gmail.com.';
-  });
-  copyBtn.addEventListener('click', function(){
-    var text = body();
-    preview.textContent = text;
-    preview.classList.add('show');
-    try {
-      navigator.clipboard.writeText(text).then(function(){
-        status.textContent = 'Copied. Paste it into an email to remobilizehtx@gmail.com.';
-      }, function(){
-        status.textContent = 'Copying isn’t allowed here. Select the text below and copy it yourself.';
-      });
-    } catch (err) {
-      status.textContent = 'Copying isn’t allowed here. Select the text below and copy it yourself.';
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!val('f-name') || !val('f-contact')) {
+      status.textContent = 'Please add your name and a phone number or email so we can reach you.';
+      return;
     }
+    var data = new FormData();
+    data.append('entry.1481171306', val('f-name'));
+    data.append('entry.1692473691', val('f-type'));
+    data.append('entry.922297697', val('f-contact'));
+    data.append('entry.688536903', val('f-area'));
+    data.append('entry.31387001', val('f-items'));
+    send.disabled = true;
+    send.textContent = 'Sending...';
+    fetch(GF, { method: 'POST', mode: 'no-cors', body: data }).then(function(){
+      form.reset();
+      status.textContent = 'Thank you! We got your request and will reply within a few days.';
+      send.textContent = 'Sent';
+    }).catch(function(){
+      send.disabled = false;
+      send.textContent = 'Send request';
+      status.textContent = 'Something went wrong. Please email us at remobilizehtx@gmail.com or call or text (210) 840-7170.';
+    });
   });
-  update();
 })();
 </script>
 </body>
