@@ -93,7 +93,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box
 .fchip{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:5px 12px;cursor:pointer}
 .fchip[aria-pressed="true"]{border-color:var(--accent);color:#8a3c0f;background:var(--accent-soft)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
-.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:20px 20px 18px;display:grid;gap:12px;align-content:start}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:20px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.card>.acts{margin-top:auto;padding-top:4px}
+.card .push{margin-top:auto}
+.pend{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:8px}
+.pend b{color:var(--warn)}
 .card.mine{border:2px solid var(--ink);box-shadow:7px 7px 0 var(--accent-soft)}
 .ctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .type{font-family:var(--brand);font-weight:700;font-size:12px;letter-spacing:1.6px;text-transform:uppercase;padding:4px 10px;border-radius:999px}
@@ -102,7 +106,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none;box
 .jid{font-family:var(--brand);font-size:12px;color:var(--muted);margin-left:6px}
 .st{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--mist);color:var(--muted)}
 .st.Scheduled,.st.Accepted{background:#DCEBF7;color:#1F4E79}
-.st.New,.st.Offered,.st.Contacted{background:var(--warn-soft);color:var(--warn)}
+.st.New,.st.Offered,.st.Contacted,.st.Awaiting{background:var(--warn-soft);color:var(--warn)}
 .st.done{background:var(--ok-soft);color:var(--ok)}
 .when{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .when .d{font-family:var(--display);font-weight:800;font-size:26px;color:var(--ink);letter-spacing:-.02em}
@@ -312,14 +316,14 @@ function refresh(){
 function isAdmin(){ return state.me && state.me.role==='Admin'; }
 
 function renderTabs(){
-  var d=state.data, needs=(d.all||[]).filter(function(j){return openJob(j)&&!(j.volEmails||[]).length;}).length;
+  var d=state.data, needs=(d.all||[]).filter(function(j){return openJob(j)&&(!(j.volEmails||[]).length||j.approval==='Pending');}).length;
   var pending=(state.vols||[]).filter(function(v){return v.status==='Pending';}).length;
   var tabs=[['mine','My assignments',d.mine.length],['open','Open shifts',d.open.length]];
   if(isAdmin()){ tabs.push(['all','Manage jobs',needs]); tabs.push(['vols','Volunteers',pending||'']); }
   $('tabs').innerHTML=tabs.map(function(t){
     return '<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(state.tab===t[0])+'">'+esc(t[1])+(t[2]!==''?' <span class="cnt">'+t[2]+'</span>':'')+'</button>';
   }).join('');
-  var sub = d.mine.length ? 'You have '+d.mine.length+' upcoming '+(d.mine.length===1?'assignment':'assignments')+'.' :
+  var sub = d.mine.length ? 'You have '+d.mine.length+' upcoming '+(d.mine.length===1?'shift':'shifts')+'.' :
     d.open.length ? 'There '+(d.open.length===1?'is 1 open shift':'are '+d.open.length+' open shifts')+' you can claim.' : 'No open shifts right now. Check back soon.';
   $('helloSub').textContent=sub;
 }
@@ -332,7 +336,8 @@ function whenHtml(j){
                : '<div class="when"><span class="tbd">Date to be set</span></div>';
 }
 function head(j){
-  return '<div class="ctop"><div><span class="type '+esc(j.type)+'">'+esc(j.type)+'</span><span class="jid">'+esc(j.id)+'</span></div><span class="st '+stClass(j.status)+'">'+esc(j.status||'No status')+'</span></div>';
+  var chip = j.pending ? '<span class="st Awaiting">Awaiting approval</span>' : (j.status ? '<span class="st '+stClass(j.status)+'">'+esc(j.status)+'</span>' : '');
+  return '<div class="ctop"><div><span class="type '+esc(j.type)+'">'+esc(j.type)+'</span><span class="jid">'+esc(j.id)+'</span></div>'+chip+'</div>';
 }
 function linkify(c){
   return esc(c).replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g,'<a href="mailto:$1">$1</a>')
@@ -351,6 +356,11 @@ function details(j){
 }
 
 function cardMine(j){
+  if(j.pending) return '<article class="card">'+head(j)+whenHtml(j)+
+    '<div class="line">'+IC.pin+'<span>'+esc(j.area)+'</span></div>'+
+    '<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div>'+
+    '<p class="team push">An admin will confirm this shift soon. You\'ll get an email, and the full details will show here.</p>'+
+    '<div class="acts"><button class="btn btn-sm" data-act="release" data-id="'+esc(j.id)+'">Withdraw request</button></div></article>';
   return '<article class="card mine">'+head(j)+whenHtml(j)+
     '<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div>'+
     (j.team?'<div class="line">'+IC.team+'<span class="team">Team: <b>'+esc(j.team)+'</b></span></div>':'')+
@@ -362,8 +372,8 @@ function cardOpen(j){
   return '<article class="card">'+head(j)+whenHtml(j)+
     '<div class="line">'+IC.pin+'<span>'+esc(j.area)+'</span></div>'+
     '<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div>'+
-    '<p class="team">Full address and contact info appear after you claim it.</p>'+
-    '<div class="acts"><button class="btn btn-orange btn-sm" data-act="claim" data-id="'+esc(j.id)+'">Claim this shift</button></div></article>';
+    '<p class="team push">Names, addresses and contact info are shared once an admin confirms your shift.</p>'+
+    '<div class="acts"><button class="btn btn-orange btn-sm" data-act="claim" data-id="'+esc(j.id)+'">Request this shift</button></div></article>';
 }
 function cardAdmin(j){
   var vols=state.data.volunteers||[];
@@ -372,7 +382,8 @@ function cardAdmin(j){
     '<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div>'+
     '<div class="line">'+IC.team+'<span class="team">'+(j.team?'Team: <b>'+esc(j.team)+'</b>':'<b style="color:#8a3c0f">Needs a volunteer</b>')+'</span></div>'+
     details(j)+
-    '<div class="assign" data-id="'+esc(j.id)+'"><span class="k" style="font-size:13px;font-weight:600;color:var(--muted)">ASSIGN VOLUNTEERS</span>'+
+    (j.approval==='Pending'?'<div class="pend"><span><b>'+esc(j.team)+'</b> requested this shift.</span><div class="acts"><button class="btn btn-solid btn-sm" data-act="approveClaim" data-id="'+esc(j.id)+'">Approve</button><button class="btn btn-sm" data-act="declineClaim" data-id="'+esc(j.id)+'">Decline</button></div></div>':'')+
+    '<div class="assign push" data-id="'+esc(j.id)+'"><span class="k" style="font-size:13px;font-weight:600;color:var(--muted)">ASSIGN VOLUNTEERS</span>'+
       '<div class="vl">'+(vols.length?vols.map(function(v){
         var on=(j.volEmails||[]).indexOf(v.email)>=0;
         return '<label class="vchk"><input type="checkbox" value="'+esc(v.email)+'"'+(on?' checked':'')+'>'+esc(v.name)+'</label>';
@@ -390,17 +401,18 @@ function renderPanel(){
     html = d.mine.length ? '<div class="grid">'+d.mine.slice().sort(sortJobs).map(cardMine).join('')+'</div>'
       : empty('No assignments yet', d.open.length?'Head to Open shifts to claim a pickup or drop-off.':'When an admin assigns you a shift, it will show up here.');
     if(d.done&&d.done.length) html+='<div class="section-h"><h2>Completed</h2><p>'+d.done.length+' done. Thank you!</p></div><div class="grid">'+
-      d.done.map(function(j){return '<article class="card">'+head(j)+whenHtml(j)+'<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div><div class="line">'+IC.pin+'<span>'+esc(j.type==='Pickup'?j.area:j.who)+'</span></div></article>';}).join('')+'</div>';
+      d.done.map(function(j){return '<article class="card">'+head(j)+whenHtml(j)+'<div class="line">'+IC.box+'<span>'+esc(j.items)+'</span></div><div class="line">'+IC.pin+'<span>'+esc(j.area)+'</span></div></article>';}).join('')+'</div>';
   } else if(state.tab==='open'){
     html = d.open.length ? '<div class="grid">'+d.open.slice().sort(sortJobs).map(cardOpen).join('')+'</div>' : empty('No open shifts right now','New pickups and drop-offs show up here once they have a date.');
   } else if(state.tab==='all'){
     var f=state.filter, list=(d.all||[]).filter(function(j){
       if(f==='needs') return openJob(j)&&!(j.volEmails||[]).length;
+      if(f==='approve') return openJob(j)&&j.approval==='Pending';
       if(f==='Pickup'||f==='Drop-off') return j.type===f&&openJob(j);
       if(f==='closed') return !openJob(j);
       return openJob(j);
     }).sort(sortJobs);
-    var chips=[['needs','Needs a volunteer'],['active','All active'],['Pickup','Pickups'],['Drop-off','Drop-offs'],['closed','Completed']];
+    var chips=[['approve','Needs approval'],['needs','Needs a volunteer'],['active','All active'],['Pickup','Pickups'],['Drop-off','Drop-offs'],['closed','Completed']];
     html='<div class="toolbar"><span class="lbl">Show:</span>'+chips.map(function(c){return '<button class="fchip" data-filter="'+c[0]+'" aria-pressed="'+(f===c[0])+'">'+c[1]+'</button>';}).join('')+
       '<button class="btn btn-sm" data-act="reload" style="margin-left:auto">Refresh</button></div>'+
       (list.length?'<div class="grid">'+list.map(cardAdmin).join('')+'</div>':empty('Nothing here','No jobs match this filter.'));
@@ -435,10 +447,12 @@ $('panel').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]'); if(b && b.tagName==='BUTTON'){
     var act=b.dataset.act, id=b.dataset.id, body={id:id}, msg;
     if(act==='reload'){ refresh(); return; }
-    if(act==='release' && !confirmStep(b,'Tap again to confirm')) return;
+    if((act==='release'||act==='declineClaim') && !confirmStep(b,'Tap again to confirm')) return;
     if(act==='complete') msg='Marked complete. Thank you!';
-    if(act==='claim') msg='Claimed! It\'s now in My assignments.';
-    if(act==='release') msg='Released. We\'ll find someone else.';
+    if(act==='claim') msg='Requested! An admin will confirm it soon.';
+    if(act==='release') msg='Done. It\'s back on the open shifts list.';
+    if(act==='approveClaim') msg='Approved. We emailed the volunteer.';
+    if(act==='declineClaim') msg='Declined. The shift is open again.';
     if(act==='assign'){ body.emails=[].map.call(b.closest('.assign').querySelectorAll('input:checked'),function(i){return i.value;}); msg='Assignment saved.'; }
     b.disabled=true;
     api(act,body).then(function(){ toast(msg); if(act==='claim') state.tab='mine'; return refresh(); })
@@ -512,7 +526,7 @@ var demoDb = {
     {id:'D-0002',type:'Drop-off',date:'2026-12-15',time:'10:00-10:30 am',items:'3-wheel rollator with basket, blue walker, shower seat, toilet seat',status:'Delivered',who:'Northwest Assistance Ministries',c3:'Delores Brown',contact:'dbrown@namonline.org, (281) 885-4623',place:'15555 Kuykendahl Rd, Houston, TX 77090',notes:'Thank-you sent 12/15.',volEmails:['remobilizehtx@gmail.com','niels@example.com','jonah@example.com']}
   ]
 };
-function dArea(p){ var z=(String(p).match(/\b(7\d{4})\b/)||[])[1], c=(String(p).match(/,\s*([A-Za-z .'-]+),\s*TX/i)||[])[1]; return c&&z?c.trim()+' ('+z+')':z?'ZIP '+z:c?c.trim():'Houston area'; }
+function dArea(p){ var z=(String(p).match(/\b(7\d{4})\b/)||[])[1]; return z?'ZIP '+z:'Houston area'; }
 function dTeam(j){ return j.volEmails.map(function(e){ var v=demoDb.vols.find(function(x){return x.email===e;}); return v?v.name:e; }).join(', '); }
 function demoApi(b){
   return new Promise(function(res,rej){ setTimeout(function(){
@@ -526,12 +540,14 @@ function demoApi(b){
           J.forEach(function(j){ j.team=dTeam(j); j.area=dArea(j.place); });
           var open=function(j){return openJob(j);};
           return res({ok:true,me:me,
-            mine:J.filter(function(j){return j.volEmails.indexOf(me.email)>=0&&open(j);}),
+            mine:J.filter(function(j){return j.volEmails.indexOf(me.email)>=0&&open(j);}).map(function(j){ return j.approval==='Pending'?{id:j.id,type:j.type,date:j.date,time:j.time,items:j.items,area:j.area,pending:true}:j; }),
             done:J.filter(function(j){return j.volEmails.indexOf(me.email)>=0&&!open(j);}),
-            open:J.filter(function(j){return open(j)&&j.date&&!j.volEmails.length;}).map(function(j){return {id:j.id,type:j.type,date:j.date,time:j.time,items:j.items,status:j.status,area:j.type==='Pickup'?j.area:j.who+', '+j.area};}),
+            open:J.filter(function(j){return open(j)&&j.date&&!j.volEmails.length;}).map(function(j){return {id:j.id,type:j.type,date:j.date,time:/\d/.test(j.time)?j.time:'',items:j.items,area:j.area};}),
             all:J, volunteers:demoDb.vols.filter(function(v){return v.status==='Active';})});
         case 'volunteers': return res({ok:true,volunteers:demoDb.vols});
-        case 'claim': var j=find(); if(j.volEmails.length) throw new Error('Someone already claimed this one.'); j.volEmails=[me.email]; return res({ok:true});
+        case 'claim': var j=find(); if(j.volEmails.length) throw new Error('Someone already claimed this one.'); j.volEmails=[me.email]; j.approval='Pending'; return res({ok:true});
+        case 'approveClaim': find().approval='Approved'; return res({ok:true});
+        case 'declineClaim': j=find(); j.volEmails=[]; j.approval=''; return res({ok:true});
         case 'release': j=find(); j.volEmails=j.volEmails.filter(function(e){return e!==me.email;}); return res({ok:true});
         case 'complete': j=find(); j.status=j.type==='Pickup'?'Picked up':'Delivered'; return res({ok:true});
         case 'assign': j=find(); j.volEmails=b.emails; return res({ok:true});
