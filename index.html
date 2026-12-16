@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReMobilize Houston</title>
-<meta name="description" content="ReMobilize collects used crutches, walkers and wheelchairs in Houston and passes them to local charities serving people who can't afford them.">
+<meta name="description" content="ReMobilize collects used crutches, walkers and wheelchairs in Houston and passes them to local charities serving neighbors in need.">
 <link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://remobilizehtx.org/">
 <meta property="og:title" content="ReMobilize Houston">
-<meta property="og:description" content="ReMobilize collects used crutches, walkers and wheelchairs in Houston and passes them to local charities serving people who can't afford them.">
+<meta property="og:description" content="ReMobilize collects used crutches, walkers and wheelchairs in Houston and passes them to local charities serving neighbors in need.">
 <meta property="og:image" content="https://remobilizehtx.org/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -157,6 +159,7 @@ textarea{min-height:96px;resize:vertical}
 .give-grid{display:grid;grid-template-columns:1fr 3px 1fr;gap:36px;align-items:stretch}
 .give-divider{background:var(--accent);border-radius:3px;width:3px}
 .give-col{display:grid;gap:14px;align-content:start}
+@media (min-width:701px){.give-col>p{min-height:4.8em}}
 @media (min-width:701px){.give-col{grid-template-rows:auto auto 1fr}.give-col>.money{align-content:center}}
 .give-col h3{font-size:22px}
 .money{background:#fff;border-radius:18px;padding:28px;display:grid;gap:16px;border:1.5px solid var(--line);align-content:start}
@@ -272,7 +275,7 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
       <div>
         <span class="where">Houston, Texas</span>
         <h1>Crutches, walkers and wheelchairs, <em>back in motion.</em></h1>
-        <p class="lede">ReMobilize collects used mobility equipment from Houston homes, clinics and communities, and passes it to local charities that get it to people who can't afford it.</p>
+        <p class="lede">ReMobilize collects used mobility equipment from Houston homes, clinics and communities, and passes it to local charities that get it to Houstonians in need.</p>
         <div class="ctas">
           <a class="btn btn-solid" href="#contact">Donate equipment</a>
           <a class="btn btn-ghost" href="#partners">Partner with us</a>
@@ -310,7 +313,6 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
       <div class="sec-head">
         <span class="kicker">How it works</span>
         <h2>From your closet to someone who needs it</h2>
-        <p class="lede">Most mobility equipment is used for a few weeks after an injury or surgery, then sits in a closet for years. We put it back to work.</p>
       </div>
       <div class="steps">
         <div class="step">
@@ -326,7 +328,7 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
         <div class="step">
           <span class="num" aria-hidden="true">03</span>
           <h3>A partner gets it to a neighbor</h3>
-          <p>We deliver equipment to Houston charities, shelters and clinics, who confirm fit and condition before giving it to someone who needs it.</p>
+          <p>We deliver equipment to Houston charities, shelters and clinics, who pass equipment on to those in need.</p>
         </div>
       </div>
     </div>
@@ -365,12 +367,7 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
       <div class="partners-grid">
         <div class="card">
           <h3>Clinics and care facilities</h3>
-          <p>Set aside the crutches, walkers and other equipment patients leave behind or want to donate. When you have a few items, send us a note and we'll pick them up in bulk.</p>
-          <ul>
-            <li>No bin or lobby space needed</li>
-            <li>Pickup on your schedule</li>
-            <li>A collection bin is available if you prefer</li>
-          </ul>
+          <p>Set aside equipment you wish to donate and contact us to coordinate pick-up. Everything is at your convenience and on your schedule.</p>
         </div>
         <div class="card">
           <h3>Congregations, clubs and neighborhoods</h3>
@@ -440,7 +437,7 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
       <div class="sec-head">
         <span class="kicker">Our team</span>
         <h2>Meet the board</h2>
-        <p class="lede">ReMobilize is run by medical students in Houston who see every week how much the right equipment matters after an injury or surgery.</p>
+        <p class="lede">ReMobilize was created by medical students in Houston who want to help their community achieve their accessibility needs.</p>
       </div>
       <div class="team-grid">
         <!-- To add a photo: replace the <span class="initials"> line with <img src="photos/anish.jpg" alt="Anish"> -->
@@ -574,7 +571,7 @@ footer{padding:40px 0;border-top:1px solid var(--line)}
         <div class="give-divider" aria-hidden="true"></div>
         <div class="give-col">
           <h3>Monetary donation</h3>
-          <p class="soon-note">Support ReMobilize with a gift of any amount. It helps us keep pickups free for donors across Houston.</p>
+          <p class="soon-note">Want to support ReMobilize but do not have goods to donate? Support us through monetary donations that help us continue to support Houstonians in need.</p>
           <div class="money give-card">
             <div class="give-icon" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="#C2581A"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.5 1.1 4.3 2.4h2c.8-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
             <h4>Every gift keeps pickups free</h4>
