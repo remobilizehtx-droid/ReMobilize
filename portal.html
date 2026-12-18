@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#0F4C5C;--ink-deep:#0A3640;--accent:#C2581A;--accent-soft:#F6E3D6;
+  --ink:#0F4C5C;--ink-deep:#0A3640;--accent:#B5511A;--accent-soft:#F6E3D6;
   --paper:#FFFFFF;--mist:#EEF4F5;--text:#1B2B30;--muted:#4A5F65;--line:#D3E0E2;
   --ok:#2F6B3A;--ok-soft:#DDEEDF;--warn-soft:#FFF2CC;--warn:#7A5A00;
   --display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;
@@ -157,7 +157,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <div class="demo" id="demoBar" hidden>Preview mode: this is sample data. The portal isn't connected to the tracker yet.</div>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="index.html" aria-label="ReMobilize home">
+    <a class="brand" href="index.html">
       <svg width="38" height="38" viewBox="0 0 200 200" aria-hidden="true">
         <path d="M100 15 A85 85 0 1 1 15 100" fill="none" stroke="#C2581A" stroke-width="13" stroke-linecap="round"/>
         <polygon points="15,74 -1,106 31,106" fill="#C2581A"/>
@@ -178,6 +178,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
   </div>
 </header>
 
+<main id="main">
 <section class="band">
   <div class="wrap">
     <span class="kicker">Volunteer portal</span>
@@ -186,7 +187,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
   </div>
 </section>
 
-<main class="wrap">
+<div class="wrap">
   <!-- LOGIN -->
   <div class="auth" id="authView" hidden>
     <div class="tag">
@@ -239,6 +240,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
     <div class="tabs" role="tablist" id="tabs"></div>
     <div id="panel"></div>
   </div>
+</div>
 </main>
 
 <footer><div class="wrap">ReMobilize volunteer portal. Questions? Email <a href="mailto:remobilizehtx@gmail.com">remobilizehtx@gmail.com</a> or call or text <a href="tel:+12108407170">(210) 840-7170</a>.</div></footer>
@@ -419,7 +421,7 @@ function renderPanel(){
   } else if(state.tab==='vols'){
     var vs=(state.vols||[]).slice().sort(function(a,b){ var o={Pending:0,Active:1,Inactive:2}; return (o[a.status]-o[b.status])||a.name.localeCompare(b.name); });
     html='<div class="section-h"><h2>Volunteers</h2><p>Approve new signups so they can log in. Admins can assign jobs.</p></div>'+
-      (vs.length?'<table class="vtable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>'+
+      (vs.length?'<table class="vtable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th><span style="position:absolute;left:-9999px">Actions</span></th></tr></thead><tbody>'+
       vs.map(function(v){
         var self=v.email===state.me.email, a=[];
         if(v.status==='Pending') a.push('<button class="btn btn-solid btn-sm" data-vact="Active" data-email="'+esc(v.email)+'">Approve</button>');
